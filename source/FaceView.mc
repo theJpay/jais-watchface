@@ -5,16 +5,19 @@ import Toybox.WatchUi;
 
 class FaceView extends WatchUi.WatchFace {
 
-    // Active Green, until the Accent setting exists.
-    private const ACCENT as ColorType = 0x52B6AD;
-
     private var _style as FaceStyle;
     private var _complications as ComplicationRow;
+    private var _accent as ColorType;
 
     function initialize() {
         WatchFace.initialize();
         _style = new SunArcStyle();
         _complications = new ComplicationRow();
+        _accent = Settings.accentColor();
+    }
+
+    function reloadSettings() as Void {
+        _accent = Settings.accentColor();
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -22,7 +25,7 @@ class FaceView extends WatchUi.WatchFace {
         dc.clear();
 
         var clock = System.getClockTime();
-        _style.drawOrnament(dc, clock.hour * 60 + clock.min, ACCENT);
+        _style.drawOrnament(dc, clock.hour * 60 + clock.min, _accent);
         _complications.draw(dc, _style.complicationsTop());
     }
 }
