@@ -9,10 +9,12 @@ class FaceView extends WatchUi.WatchFace {
     private const ACCENT as ColorType = 0x52B6AD;
 
     private var _style as FaceStyle;
+    private var _complications as ComplicationRow;
 
     function initialize() {
         WatchFace.initialize();
         _style = new SunArcStyle();
+        _complications = new ComplicationRow();
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -21,5 +23,6 @@ class FaceView extends WatchUi.WatchFace {
 
         var clock = System.getClockTime();
         _style.drawOrnament(dc, clock.hour * 60 + clock.min, ACCENT);
+        _complications.draw(dc, _style.complicationsTop());
     }
 }

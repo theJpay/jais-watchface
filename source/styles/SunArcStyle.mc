@@ -17,4 +17,8 @@ class SunArcStyle extends FaceStyle {
         dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(cx + r * Math.sin(angle), cy - r * Math.cos(angle), 7);
     }
+
+    function complicationsTop() as Number {
+        return 178;
+    }
 }
