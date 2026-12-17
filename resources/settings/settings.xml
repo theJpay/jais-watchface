@@ -1,0 +1,15 @@
+<settings>
+    <setting propertyKey="@Properties.Accent" title="@Strings.AccentTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.AccentTundra</listEntry>
+            <listEntry value="1">@Strings.AccentDesertCoral</listEntry>
+            <listEntry value="2">@Strings.AccentSunset</listEntry>
+            <listEntry value="3">@Strings.AccentGoldenYellow</listEntry>
+            <listEntry value="4">@Strings.AccentNeoTropic</listEntry>
+            <listEntry value="5">@Strings.AccentActiveGreen</listEntry>
+            <listEntry value="6">@Strings.AccentTacxBlue</listEntry>
+            <listEntry value="7">@Strings.AccentKonaPurple</listEntry>
+            <listEntry value="8">@Strings.AccentPinkAurora</listEntry>
+        </settingConfig>
+    </setting>
+</settings>

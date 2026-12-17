@@ -1,3 +1,14 @@
 <strings>
     <string id="AppName">Jais</string>
+
+    <string id="AccentTitle">Accent</string>
+    <string id="AccentTundra">Tundra</string>
+    <string id="AccentDesertCoral">Desert Coral</string>
+    <string id="AccentSunset">Sunset</string>
+    <string id="AccentGoldenYellow">Golden Yellow</string>
+    <string id="AccentNeoTropic">Neo Tropic</string>
+    <string id="AccentActiveGreen">Active Green</string>
+    <string id="AccentTacxBlue">Tacx Blue</string>
+    <string id="AccentKonaPurple">Kona Purple</string>
+    <string id="AccentPinkAurora">Pink Aurora</string>
 </strings>
