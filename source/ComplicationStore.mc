@@ -3,7 +3,7 @@ import Toybox.Lang;
 
 class ComplicationStore {
 
-    private var _values as Dictionary<Complications.Type, Complications.Value or Null> = {};
+    private var _complications as Dictionary<Complications.Type, Complications.Complication or Null> = {};
 
     function initialize() {
         Complications.registerComplicationChangeCallback(method(:onComplicationChanged));
@@ -11,7 +11,7 @@ class ComplicationStore {
 
     function subscribe(type as Complications.Type) as Void {
         var id = new Complications.Id(type);
-        _values[type] = read(id);
+        _complications[type] = read(id);
         try {
             Complications.subscribeToUpdates(id);
         } catch (e instanceof Complications.ComplicationNotFoundException) {
@@ -20,16 +20,22 @@ class ComplicationStore {
     }
 
     function value(type as Complications.Type) as Complications.Value or Null {
-        return _values[type];
+        var complication = _complications[type];
+        return complication == null ? null : complication.value;
+    }
+
+    function unit(type as Complications.Type) as Complications.Unit or String or Null {
+        var complication = _complications[type];
+        return complication == null ? null : complication.unit;
     }
 
     function onComplicationChanged(id as Complications.Id) as Void {
-        _values[id.getType()] = read(id);
+        _complications[id.getType()] = read(id);
     }
 
-    private function read(id as Complications.Id) as Complications.Value or Null {
+    private function read(id as Complications.Id) as Complications.Complication or Null {
         try {
-            return Complications.getComplication(id).value;
+            return Complications.getComplication(id);
         } catch (e instanceof Complications.ComplicationNotFoundException) {
             return null;
         }
