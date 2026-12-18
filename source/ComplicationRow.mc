@@ -8,8 +8,6 @@ class ComplicationRow {
 
     private const SLOT_PITCH = 100;
     private const ICON_GAP = 8;
-    private const ICON_COLOR as ColorType = 0x8C8C8C;
-    private const UNIT_COLOR as ColorType = 0x8C8C8C;
     private const NUMBER_FONT = Graphics.FONT_XTINY;
     private const MISSING_VALUE = "--";
 
@@ -43,7 +41,7 @@ class ComplicationRow {
         for (var i = 0; i < count; i++) {
             var centerX = firstX + i * SLOT_PITCH;
             var icon = iconAt(i);
-            dc.drawBitmap2(centerX - icon.getWidth() / 2, top, icon, {:tintColor => ICON_COLOR});
+            dc.drawBitmap2(centerX - icon.getWidth() / 2, top, icon, {:tintColor => Colors.SUBTLE_FOREGROUND});
             var value = _store.value(_types[i]);
             var numberTop = top + icon.getHeight() + ICON_GAP;
             if (value == null) {
@@ -72,9 +70,9 @@ class ComplicationRow {
         var valueWidth = dc.getTextWidthInPixels(value, NUMBER_FONT);
         var x = centerX - (valueWidth + dc.getTextWidthInPixels(unit, NUMBER_FONT)) / 2;
 
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Colors.MAIN_FOREGROUND, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, top, NUMBER_FONT, value, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.setColor(UNIT_COLOR, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Colors.SUBTLE_FOREGROUND, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + valueWidth, top, NUMBER_FONT, unit, Graphics.TEXT_JUSTIFY_LEFT);
     }
 }

@@ -4,6 +4,9 @@ import Toybox.Math;
 
 module Colors {
 
+    const MAIN_FOREGROUND as ColorType = Graphics.COLOR_WHITE;
+    const SUBTLE_FOREGROUND as ColorType = 0x8C8C8C;
+
     function mix(color as ColorType, background as ColorType, amount as Float) as Number {
         var front = color as Number;
         var back = background as Number;
