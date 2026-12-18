@@ -43,7 +43,7 @@ class SunArcStyle extends FaceStyle {
     }
 
     function complicationsTop() as Number {
-        return 178;
+        return 175;
     }
 
     private function drawHalo(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {

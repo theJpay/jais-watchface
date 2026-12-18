@@ -6,8 +6,7 @@ import Toybox.WatchUi;
 
 class ComplicationRow {
 
-    private const SLOT_WIDTH = 92;
-    private const SLOT_GAP = 22;
+    private const SLOT_PITCH = 100;
     private const ICON_GAP = 8;
     private const ICON_COLOR as ColorType = 0x8C8C8C;
     private const UNIT_COLOR as ColorType = 0x8C8C8C;
@@ -39,11 +38,10 @@ class ComplicationRow {
 
     function draw(dc as Dc, top as Number) as Void {
         var count = _types.size();
-        var rowWidth = count * SLOT_WIDTH + (count - 1) * SLOT_GAP;
-        var left = (dc.getWidth() - rowWidth) / 2;
+        var firstX = dc.getWidth() / 2 - (count - 1) * SLOT_PITCH / 2;
 
         for (var i = 0; i < count; i++) {
-            var centerX = left + i * (SLOT_WIDTH + SLOT_GAP) + SLOT_WIDTH / 2;
+            var centerX = firstX + i * SLOT_PITCH;
             var icon = iconAt(i);
             dc.drawBitmap2(centerX - icon.getWidth() / 2, top, icon, {:tintColor => ICON_COLOR});
             var value = _store.value(_types[i]);
