@@ -33,24 +33,26 @@ class SunArcStyle extends FaceStyle {
     }
 
     function drawOrnament(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
+        var daylight = daylightTimes();
+        var night = isNight(minuteOfDay, daylight);
+        var sun = pointAt(angleAt(minuteOfDay), RING_RADIUS);
         dc.setAntiAlias(true);
         dc.setPenWidth(LINE_WIDTH);
-        drawHalo(dc, minuteOfDay, accent);
+        drawHalo(dc, sun, night, accent);
         drawRing(dc);
-        drawDayArc(dc);
-        drawTrail(dc, minuteOfDay, accent);
-        drawSun(dc, minuteOfDay, accent);
+        drawDayArc(dc, daylight);
+        drawTrail(dc, daylight, night, minuteOfDay, accent);
+        drawSun(dc, sun, night, accent);
     }
 
     function complicationsTop() as Number {
         return 175;
     }
 
-    private function drawHalo(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
-        if (isNight(minuteOfDay)) {
+    private function drawHalo(dc as Dc, sun as [Numeric, Numeric], night as Boolean, accent as ColorType) as Void {
+        if (night) {
             return;
         }
-        var sun = pointAt(angleAt(minuteOfDay), RING_RADIUS);
         dc.setColor(Colors.mix(accent, Colors.BACKGROUND, HALO_OPACITY), Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(sun[0], sun[1], HALO_RADIUS);
     }
@@ -60,8 +62,7 @@ class SunArcStyle extends FaceStyle {
         dc.drawCircle(_centerX, _centerY, RING_RADIUS);
     }
 
-    private function drawDayArc(dc as Dc) as Void {
-        var daylight = daylightTimes();
+    private function drawDayArc(dc as Dc, daylight as [Float, Float] or Null) as Void {
         if (daylight == null) {
             return;
         }
@@ -84,9 +85,8 @@ class SunArcStyle extends FaceStyle {
         dc.drawLine(inner[0], inner[1], outer[0], outer[1]);
     }
 
-    private function drawTrail(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
-        var daylight = daylightTimes();
-        if (daylight == null || isNight(minuteOfDay)) {
+    private function drawTrail(dc as Dc, daylight as [Float, Float] or Null, night as Boolean, minuteOfDay as Number, accent as ColorType) as Void {
+        if (daylight == null || night) {
             return;
         }
         var start = arcAngleAt(daylight[0]);
@@ -98,9 +98,8 @@ class SunArcStyle extends FaceStyle {
         dc.drawArc(_centerX, _centerY, RING_RADIUS, Graphics.ARC_CLOCKWISE, start, end);
     }
 
-    private function drawSun(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
-        var sun = pointAt(angleAt(minuteOfDay), RING_RADIUS);
-        if (isNight(minuteOfDay)) {
+    private function drawSun(dc as Dc, sun as [Numeric, Numeric], night as Boolean, accent as ColorType) as Void {
+        if (night) {
             dc.setColor(Colors.BACKGROUND, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(sun[0], sun[1], NIGHT_SUN_RADIUS);
             dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
@@ -111,8 +110,7 @@ class SunArcStyle extends FaceStyle {
         }
     }
 
-    private function isNight(minuteOfDay as Number) as Boolean {
-        var daylight = daylightTimes();
+    private function isNight(minuteOfDay as Number, daylight as [Float, Float] or Null) as Boolean {
         return daylight != null && (minuteOfDay < daylight[0] || minuteOfDay > daylight[1]);
     }
 
