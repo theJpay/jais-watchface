@@ -16,6 +16,7 @@ class SunArcStyle extends FaceStyle {
     private const NIGHT_SUN_RADIUS = 6;
     private const HALO_RADIUS = 14;
     private const HALO_OPACITY = 0.35;
+    private const TRAIL_OPACITY = 0.5;
 
     private var _store as ComplicationStore;
     private var _centerX as Number;
@@ -37,6 +38,7 @@ class SunArcStyle extends FaceStyle {
         drawHalo(dc, minuteOfDay, accent);
         drawRing(dc);
         drawDayArc(dc);
+        drawTrail(dc, minuteOfDay, accent);
         drawSun(dc, minuteOfDay, accent);
     }
 
@@ -59,13 +61,12 @@ class SunArcStyle extends FaceStyle {
     }
 
     private function drawDayArc(dc as Dc) as Void {
-        var sunrise = minuteOf(Complications.COMPLICATION_TYPE_SUNRISE);
-        var sunset = minuteOf(Complications.COMPLICATION_TYPE_SUNSET);
-        if (sunrise == null || sunset == null) {
+        var daylight = daylightTimes();
+        if (daylight == null) {
             return;
         }
-        var start = arcAngleAt(sunrise);
-        var end = arcAngleAt(sunset);
+        var start = arcAngleAt(daylight[0]);
+        var end = arcAngleAt(daylight[1]);
         drawArc(dc, start, end);
         drawTick(dc, start);
         drawTick(dc, end);
@@ -83,6 +84,20 @@ class SunArcStyle extends FaceStyle {
         dc.drawLine(inner[0], inner[1], outer[0], outer[1]);
     }
 
+    private function drawTrail(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
+        var daylight = daylightTimes();
+        if (daylight == null || isNight(minuteOfDay)) {
+            return;
+        }
+        var start = arcAngleAt(daylight[0]);
+        var end = arcAngleAt(minuteOfDay);
+        if (start == end) {
+            return;
+        }
+        dc.setColor(Colors.mix(accent, DAY_ARC_COLOR, TRAIL_OPACITY), Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(_centerX, _centerY, RING_RADIUS, Graphics.ARC_CLOCKWISE, start, end);
+    }
+
     private function drawSun(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
         var sun = pointAt(angleAt(minuteOfDay), RING_RADIUS);
         if (isNight(minuteOfDay)) {
@@ -97,12 +112,17 @@ class SunArcStyle extends FaceStyle {
     }
 
     private function isNight(minuteOfDay as Number) as Boolean {
+        var daylight = daylightTimes();
+        return daylight != null && (minuteOfDay < daylight[0] || minuteOfDay > daylight[1]);
+    }
+
+    private function daylightTimes() as [Float, Float] or Null {
         var sunrise = minuteOf(Complications.COMPLICATION_TYPE_SUNRISE);
         var sunset = minuteOf(Complications.COMPLICATION_TYPE_SUNSET);
         if (sunrise == null || sunset == null) {
-            return false;
+            return null;
         }
-        return minuteOfDay < sunrise || minuteOfDay > sunset;
+        return [sunrise, sunset];
     }
 
     private function minuteOf(type as Complications.Type) as Float? {
@@ -117,7 +137,7 @@ class SunArcStyle extends FaceStyle {
         return 270 - minute.toFloat() / 4;
     }
 
-    private function arcAngleAt(minute as Float) as Number {
+    private function arcAngleAt(minute as Numeric) as Number {
         var angle = Math.round(angleAt(minute)).toNumber();
         return angle < 0 ? angle + 360 : angle;
     }
