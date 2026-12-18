@@ -9,6 +9,8 @@ class SunArcStyle extends FaceStyle {
     private const LINE_WIDTH = 2;
     private const RING_COLOR as ColorType = 0x1F1F1F;
     private const DAY_ARC_COLOR as ColorType = 0x4A4A4A;
+    private const TICK_COLOR as ColorType = 0x666666;
+    private const TICK_HALF_LENGTH = 9;
 
     private var _store as ComplicationStore;
 
@@ -30,6 +32,7 @@ class SunArcStyle extends FaceStyle {
         var sunset = minuteOf(Complications.COMPLICATION_TYPE_SUNSET);
         if (sunrise != null && sunset != null) {
             drawDayArc(dc, cx, cy, sunrise, sunset);
+            drawTicks(dc, cx, cy, sunrise, sunset);
         }
 
         // Placeholder: a dot that goes round once a day, midnight at the bottom.
@@ -51,6 +54,21 @@ class SunArcStyle extends FaceStyle {
     private function drawDayArc(dc as Dc, cx as Number, cy as Number, sunrise as Float, sunset as Float) as Void {
         dc.setColor(DAY_ARC_COLOR, Graphics.COLOR_TRANSPARENT);
         dc.drawArc(cx, cy, RING_RADIUS, Graphics.ARC_CLOCKWISE, degreesAt(sunrise), degreesAt(sunset));
+    }
+
+    private function drawTicks(dc as Dc, cx as Number, cy as Number, sunrise as Float, sunset as Float) as Void {
+        dc.setColor(TICK_COLOR, Graphics.COLOR_TRANSPARENT);
+        drawTick(dc, cx, cy, sunrise);
+        drawTick(dc, cx, cy, sunset);
+    }
+
+    private function drawTick(dc as Dc, cx as Number, cy as Number, minute as Float) as Void {
+        var radians = Math.toRadians(degreesAt(minute));
+        var cos = Math.cos(radians);
+        var sin = Math.sin(radians);
+        var inner = RING_RADIUS - TICK_HALF_LENGTH;
+        var outer = RING_RADIUS + TICK_HALF_LENGTH;
+        dc.drawLine(cx + inner * cos, cy - inner * sin, cx + outer * cos, cy - outer * sin);
     }
 
     private function minuteOf(type as Complications.Type) as Float? {
