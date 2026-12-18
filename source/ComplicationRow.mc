@@ -8,6 +8,7 @@ class ComplicationRow {
     private const SLOT_PITCH = 100;
     private const ICON_GAP = 8;
     private const NUMBER_FONT = Graphics.FONT_XTINY;
+    private const ICON_OPTIONS = {:tintColor => Colors.SUBTLE_FOREGROUND};
 
     private var _store as ComplicationStore;
     private var _slots as Array<Complications.Type> = [
@@ -16,6 +17,8 @@ class ComplicationRow {
         Complications.COMPLICATION_TYPE_STEPS
     ];
     private var _stats as Dictionary<Complications.Type, Stat>;
+    private var _firstX as Number;
+    private var _iconSize as Number;
 
     function initialize(store as ComplicationStore) {
         _store = store;
@@ -27,20 +30,19 @@ class ComplicationRow {
         for (var i = 0; i < _slots.size(); i++) {
             store.subscribe(_slots[i]);
         }
+        _firstX = System.getDeviceSettings().screenWidth / 2 - (_slots.size() - 1) * SLOT_PITCH / 2;
+        _iconSize = (_stats[_slots[0]] as Stat).icon.getHeight();
     }
 
     function draw(dc as Dc, top as Number) as Void {
-        var count = _slots.size();
-        var firstX = dc.getWidth() / 2 - (count - 1) * SLOT_PITCH / 2;
+        var numberTop = top + _iconSize + ICON_GAP;
 
-        for (var i = 0; i < count; i++) {
+        for (var i = 0; i < _slots.size(); i++) {
             var type = _slots[i];
             var stat = _stats[type] as Stat;
-            var centerX = firstX + i * SLOT_PITCH;
-            var icon = iconOf(stat);
-            dc.drawBitmap2(centerX - icon.getWidth() / 2, top, icon, {:tintColor => Colors.SUBTLE_FOREGROUND});
+            var centerX = _firstX + i * SLOT_PITCH;
+            dc.drawBitmap2(centerX - _iconSize / 2, top, iconOf(stat), ICON_OPTIONS);
             var value = _store.value(type);
-            var numberTop = top + icon.getHeight() + ICON_GAP;
             drawNumber(dc, centerX, numberTop, StatFormat.value(value), StatFormat.unit(value, _store.unit(type), stat.showsUnit));
         }
     }
