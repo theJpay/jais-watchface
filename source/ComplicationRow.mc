@@ -2,7 +2,6 @@ import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
-import Toybox.WatchUi;
 
 class ComplicationRow {
 
@@ -12,51 +11,51 @@ class ComplicationRow {
     private const MISSING_VALUE = "--";
 
     private var _store as ComplicationStore;
-    private var _types as Array<Complications.Type> = [
+    private var _slots as Array<Complications.Type> = [
         Complications.COMPLICATION_TYPE_BODY_BATTERY,
         Complications.COMPLICATION_TYPE_BATTERY,
         Complications.COMPLICATION_TYPE_STEPS
     ];
-    private var _units as Array<String> = ["", "%", ""];
-    private var _icons as Array<BitmapResource>;
-    private var _chargingIcon as BitmapResource;
+    private var _stats as Dictionary<Complications.Type, Stat>;
 
     function initialize(store as ComplicationStore) {
         _store = store;
-        for (var i = 0; i < _types.size(); i++) {
-            store.subscribe(_types[i]);
+        _stats = {
+            Complications.COMPLICATION_TYPE_BODY_BATTERY => new Stat(Rez.Drawables.BodyBatteryIcon, "", null),
+            Complications.COMPLICATION_TYPE_BATTERY => new Stat(Rez.Drawables.BatteryIcon, "%", Rez.Drawables.BatteryChargingIcon),
+            Complications.COMPLICATION_TYPE_STEPS => new Stat(Rez.Drawables.StepsIcon, "", null)
+        } as Dictionary<Complications.Type, Stat>;
+        for (var i = 0; i < _slots.size(); i++) {
+            store.subscribe(_slots[i]);
         }
-        _icons = [
-            WatchUi.loadResource(Rez.Drawables.BodyBatteryIcon) as BitmapResource,
-            WatchUi.loadResource(Rez.Drawables.BatteryIcon) as BitmapResource,
-            WatchUi.loadResource(Rez.Drawables.StepsIcon) as BitmapResource
-        ];
-        _chargingIcon = WatchUi.loadResource(Rez.Drawables.BatteryChargingIcon) as BitmapResource;
     }
 
     function draw(dc as Dc, top as Number) as Void {
-        var count = _types.size();
+        var count = _slots.size();
         var firstX = dc.getWidth() / 2 - (count - 1) * SLOT_PITCH / 2;
 
         for (var i = 0; i < count; i++) {
+            var type = _slots[i];
+            var stat = _stats[type] as Stat;
             var centerX = firstX + i * SLOT_PITCH;
-            var icon = iconAt(i);
+            var icon = iconOf(stat);
             dc.drawBitmap2(centerX - icon.getWidth() / 2, top, icon, {:tintColor => Colors.SUBTLE_FOREGROUND});
-            var value = _store.value(_types[i]);
+            var value = _store.value(type);
             var numberTop = top + icon.getHeight() + ICON_GAP;
             if (value == null) {
                 drawNumber(dc, centerX, numberTop, MISSING_VALUE, "");
             } else {
-                drawNumber(dc, centerX, numberTop, format(value), _units[i]);
+                drawNumber(dc, centerX, numberTop, format(value), stat.unit);
             }
         }
     }
 
-    private function iconAt(index as Number) as BitmapResource {
-        if (_types[index] == Complications.COMPLICATION_TYPE_BATTERY && System.getSystemStats().charging) {
-            return _chargingIcon;
+    private function iconOf(stat as Stat) as BitmapType {
+        var chargingIcon = stat.chargingIcon;
+        if (chargingIcon != null && System.getSystemStats().charging) {
+            return chargingIcon;
         }
-        return _icons[index];
+        return stat.icon;
     }
 
     private function format(value as Complications.Value) as String {
