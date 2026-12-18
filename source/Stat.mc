@@ -5,12 +5,12 @@ import Toybox.WatchUi;
 class Stat {
 
     var icon as BitmapType;
-    var unit as String;
+    var showsUnit as Boolean;
     var chargingIcon as BitmapType or Null;
 
-    function initialize(icon as ResourceId, unit as String, chargingIcon as ResourceId or Null) {
+    function initialize(icon as ResourceId, showsUnit as Boolean, chargingIcon as ResourceId or Null) {
         self.icon = WatchUi.loadResource(icon) as BitmapType;
-        self.unit = unit;
+        self.showsUnit = showsUnit;
         self.chargingIcon = chargingIcon == null ? null : WatchUi.loadResource(chargingIcon) as BitmapType;
     }
 }

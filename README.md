@@ -16,7 +16,7 @@ What the face shows:
 
 - A ring for the 24 hours, midnight at the bottom and noon at the top. The lighter part is daylight, from sunrise to sunset, with a tick at each end.
 - The sun moves along the ring with the time, leaving an accent trail since sunrise. At night it becomes a hollow ring.
-- Three stats in the middle: Body Battery, battery (with a bolt while charging) and steps. A missing value shows "--".
+- Three stats in the middle: Body Battery, battery (with a bolt while charging) and steps. Units come from Garmin, so from 10,000 steps the count shows in thousands, like "18K". A missing value shows "--".
 - An Accent setting with 9 colours, in the watch face's settings on your phone.
 
 The first release has the sun arc only. A binary clock and a hex grid style, and configurable stats, may come later.
