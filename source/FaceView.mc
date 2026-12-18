@@ -11,8 +11,9 @@ class FaceView extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
-        _style = new SunArcStyle();
-        _complications = new ComplicationRow(new ComplicationStore());
+        var store = new ComplicationStore();
+        _style = new SunArcStyle(store);
+        _complications = new ComplicationRow(store);
         _accent = Settings.accentColor();
     }
 
