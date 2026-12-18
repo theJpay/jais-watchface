@@ -1,3 +1,4 @@
+import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
@@ -10,14 +11,22 @@ class ComplicationRow {
     private const ICON_COLOR as ColorType = 0x8C8C8C;
     private const UNIT_COLOR as ColorType = 0x8C8C8C;
     private const NUMBER_FONT = Graphics.FONT_XTINY;
+    private const MISSING_VALUE = "--";
 
+    private var _store as ComplicationStore;
+    private var _types as Array<Complications.Type> = [
+        Complications.COMPLICATION_TYPE_BODY_BATTERY,
+        Complications.COMPLICATION_TYPE_BATTERY,
+        Complications.COMPLICATION_TYPE_STEPS
+    ];
+    private var _units as Array<String> = ["", "%", ""];
     private var _icons as Array<BitmapResource>;
 
-    // Placeholders until the data topic.
-    private var _values as Array<String> = ["58", "72", "6482"];
-    private var _units as Array<String> = ["", "%", ""];
-
-    function initialize() {
+    function initialize(store as ComplicationStore) {
+        _store = store;
+        for (var i = 0; i < _types.size(); i++) {
+            store.subscribe(_types[i]);
+        }
         _icons = [
             WatchUi.loadResource(Rez.Drawables.BodyBatteryIcon) as BitmapResource,
             WatchUi.loadResource(Rez.Drawables.BatteryIcon) as BitmapResource,
@@ -26,7 +35,7 @@ class ComplicationRow {
     }
 
     function draw(dc as Dc, top as Number) as Void {
-        var count = _icons.size();
+        var count = _types.size();
         var rowWidth = count * SLOT_WIDTH + (count - 1) * SLOT_GAP;
         var left = (dc.getWidth() - rowWidth) / 2;
 
@@ -34,8 +43,21 @@ class ComplicationRow {
             var centerX = left + i * (SLOT_WIDTH + SLOT_GAP) + SLOT_WIDTH / 2;
             var icon = _icons[i];
             dc.drawBitmap2(centerX - icon.getWidth() / 2, top, icon, {:tintColor => ICON_COLOR});
-            drawNumber(dc, centerX, top + icon.getHeight() + ICON_GAP, _values[i], _units[i]);
+            var value = _store.value(_types[i]);
+            var numberTop = top + icon.getHeight() + ICON_GAP;
+            if (value == null) {
+                drawNumber(dc, centerX, numberTop, MISSING_VALUE, "");
+            } else {
+                drawNumber(dc, centerX, numberTop, format(value), _units[i]);
+            }
         }
+    }
+
+    private function format(value as Complications.Value) as String {
+        if (value instanceof Float || value instanceof Double) {
+            return value.toNumber().toString();
+        }
+        return value.toString();
     }
 
     private function drawNumber(dc as Dc, centerX as Number, top as Number, value as String, unit as String) as Void {
