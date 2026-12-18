@@ -22,7 +22,7 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.setColor(Colors.BACKGROUND, Colors.BACKGROUND);
         dc.clear();
 
         var clock = System.getClockTime();

@@ -4,6 +4,7 @@ import Toybox.Math;
 
 module Colors {
 
+    const BACKGROUND as ColorType = Graphics.COLOR_BLACK;
     const MAIN_FOREGROUND as ColorType = Graphics.COLOR_WHITE;
     const SUBTLE_FOREGROUND as ColorType = 0x8C8C8C;
 

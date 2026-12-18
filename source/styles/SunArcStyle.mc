@@ -51,7 +51,7 @@ class SunArcStyle extends FaceStyle {
             return;
         }
         var sun = pointAt(angleAt(minuteOfDay), RING_RADIUS);
-        dc.setColor(Colors.mix(accent, Graphics.COLOR_BLACK, HALO_OPACITY), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Colors.mix(accent, Colors.BACKGROUND, HALO_OPACITY), Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(sun[0], sun[1], HALO_RADIUS);
     }
 
@@ -101,7 +101,7 @@ class SunArcStyle extends FaceStyle {
     private function drawSun(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
         var sun = pointAt(angleAt(minuteOfDay), RING_RADIUS);
         if (isNight(minuteOfDay)) {
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(Colors.BACKGROUND, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(sun[0], sun[1], NIGHT_SUN_RADIUS);
             dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
             dc.drawCircle(sun[0], sun[1], NIGHT_SUN_RADIUS);
