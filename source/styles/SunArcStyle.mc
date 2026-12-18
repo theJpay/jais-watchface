@@ -68,13 +68,13 @@ class SunArcStyle extends FaceStyle {
         }
         var start = arcAngleAt(daylight[0]);
         var end = arcAngleAt(daylight[1]);
-        drawArc(dc, start, end);
+        drawArc(dc, DAY_ARC_COLOR, start, end);
         drawTick(dc, start);
         drawTick(dc, end);
     }
 
-    private function drawArc(dc as Dc, start as Number, end as Number) as Void {
-        dc.setColor(DAY_ARC_COLOR, Graphics.COLOR_TRANSPARENT);
+    private function drawArc(dc as Dc, color as ColorType, start as Number, end as Number) as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawArc(_centerX, _centerY, RING_RADIUS, Graphics.ARC_CLOCKWISE, start, end);
     }
 
@@ -94,8 +94,7 @@ class SunArcStyle extends FaceStyle {
         if (start == end) {
             return;
         }
-        dc.setColor(Colors.mix(accent, DAY_ARC_COLOR, TRAIL_OPACITY), Graphics.COLOR_TRANSPARENT);
-        dc.drawArc(_centerX, _centerY, RING_RADIUS, Graphics.ARC_CLOCKWISE, start, end);
+        drawArc(dc, Colors.mix(accent, DAY_ARC_COLOR, TRAIL_OPACITY), start, end);
     }
 
     private function drawSun(dc as Dc, sun as [Numeric, Numeric], night as Boolean, accent as ColorType) as Void {
