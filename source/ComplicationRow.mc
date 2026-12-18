@@ -1,6 +1,7 @@
 import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 class ComplicationRow {
@@ -21,6 +22,7 @@ class ComplicationRow {
     ];
     private var _units as Array<String> = ["", "%", ""];
     private var _icons as Array<BitmapResource>;
+    private var _chargingIcon as BitmapResource;
 
     function initialize(store as ComplicationStore) {
         _store = store;
@@ -32,6 +34,7 @@ class ComplicationRow {
             WatchUi.loadResource(Rez.Drawables.BatteryIcon) as BitmapResource,
             WatchUi.loadResource(Rez.Drawables.StepsIcon) as BitmapResource
         ];
+        _chargingIcon = WatchUi.loadResource(Rez.Drawables.BatteryChargingIcon) as BitmapResource;
     }
 
     function draw(dc as Dc, top as Number) as Void {
@@ -41,7 +44,7 @@ class ComplicationRow {
 
         for (var i = 0; i < count; i++) {
             var centerX = left + i * (SLOT_WIDTH + SLOT_GAP) + SLOT_WIDTH / 2;
-            var icon = _icons[i];
+            var icon = iconAt(i);
             dc.drawBitmap2(centerX - icon.getWidth() / 2, top, icon, {:tintColor => ICON_COLOR});
             var value = _store.value(_types[i]);
             var numberTop = top + icon.getHeight() + ICON_GAP;
@@ -51,6 +54,13 @@ class ComplicationRow {
                 drawNumber(dc, centerX, numberTop, format(value), _units[i]);
             }
         }
+    }
+
+    private function iconAt(index as Number) as BitmapResource {
+        if (_types[index] == Complications.COMPLICATION_TYPE_BATTERY && System.getSystemStats().charging) {
+            return _chargingIcon;
+        }
+        return _icons[index];
     }
 
     private function format(value as Complications.Value) as String {

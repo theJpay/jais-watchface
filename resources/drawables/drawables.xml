@@ -2,5 +2,6 @@
     <bitmap id="LauncherIcon" filename="launcher_icon.svg" dithering="none"/>
     <bitmap id="BodyBatteryIcon" filename="icon_body_battery.svg" dithering="none" automaticPalette="false"/>
     <bitmap id="BatteryIcon" filename="icon_battery.svg" dithering="none" automaticPalette="false"/>
+    <bitmap id="BatteryChargingIcon" filename="icon_battery_charging.svg" dithering="none" automaticPalette="false"/>
     <bitmap id="StepsIcon" filename="icon_steps.svg" dithering="none" automaticPalette="false"/>
 </drawables>
