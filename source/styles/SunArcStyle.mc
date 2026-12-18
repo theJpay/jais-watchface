@@ -2,6 +2,7 @@ import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.System;
 
 class SunArcStyle extends FaceStyle {
 
@@ -17,100 +18,91 @@ class SunArcStyle extends FaceStyle {
     private const HALO_OPACITY = 0.35;
 
     private var _store as ComplicationStore;
+    private var _centerX as Number;
+    private var _centerY as Number;
 
     function initialize(store as ComplicationStore) {
         FaceStyle.initialize();
+        var settings = System.getDeviceSettings();
+        _centerX = settings.screenWidth / 2;
+        _centerY = settings.screenHeight / 2;
         _store = store;
         store.subscribe(Complications.COMPLICATION_TYPE_SUNRISE);
         store.subscribe(Complications.COMPLICATION_TYPE_SUNSET);
     }
 
     function drawOrnament(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
-        var cx = dc.getWidth() / 2;
-        var cy = dc.getHeight() / 2;
         dc.setAntiAlias(true);
         dc.setPenWidth(LINE_WIDTH);
-
-        var sunrise = minuteOf(Complications.COMPLICATION_TYPE_SUNRISE);
-        var sunset = minuteOf(Complications.COMPLICATION_TYPE_SUNSET);
-        var isNight = sunrise != null && sunset != null && (minuteOfDay < sunrise || minuteOfDay > sunset);
-
-        var sunRadians = Math.toRadians(270 - minuteOfDay / 4.0);
-        var sunX = cx + RING_RADIUS * Math.cos(sunRadians);
-        var sunY = cy - RING_RADIUS * Math.sin(sunRadians);
-        if (!isNight) {
-            drawHalo(dc, sunX, sunY, accent);
-        }
-        drawRing(dc, cx, cy);
-
-        if (sunrise != null && sunset != null) {
-            drawDayArc(dc, cx, cy, sunrise, sunset);
-            drawTicks(dc, cx, cy, sunrise, sunset);
-        }
-
-        if (isNight) {
-            drawNightSun(dc, sunX, sunY, accent);
-        } else {
-            drawSun(dc, sunX, sunY, accent);
-        }
+        drawHalo(dc, minuteOfDay, accent);
+        drawRing(dc);
+        drawDayArc(dc);
+        drawSun(dc, minuteOfDay, accent);
     }
 
     function complicationsTop() as Number {
         return 178;
     }
 
-    private function drawRing(dc as Dc, cx as Number, cy as Number) as Void {
-        dc.setColor(RING_COLOR, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(cx, cy, RING_RADIUS);
-    }
-
-    private function drawDayArc(dc as Dc, cx as Number, cy as Number, sunrise as Float, sunset as Float) as Void {
-        dc.setColor(DAY_ARC_COLOR, Graphics.COLOR_TRANSPARENT);
-        dc.drawArc(cx, cy, RING_RADIUS, Graphics.ARC_CLOCKWISE, degreesAt(sunrise), degreesAt(sunset));
-    }
-
-    private function drawTicks(dc as Dc, cx as Number, cy as Number, sunrise as Float, sunset as Float) as Void {
-        dc.setColor(TICK_COLOR, Graphics.COLOR_TRANSPARENT);
-        drawTick(dc, cx, cy, sunrise);
-        drawTick(dc, cx, cy, sunset);
-    }
-
-    private function drawTick(dc as Dc, cx as Number, cy as Number, minute as Float) as Void {
-        var radians = Math.toRadians(degreesAt(minute));
-        var cos = Math.cos(radians);
-        var sin = Math.sin(radians);
-        var inner = RING_RADIUS - TICK_HALF_LENGTH;
-        var outer = RING_RADIUS + TICK_HALF_LENGTH;
-        dc.drawLine(cx + inner * cos, cy - inner * sin, cx + outer * cos, cy - outer * sin);
-    }
-
-    private function drawHalo(dc as Dc, x as Numeric, y as Numeric, accent as ColorType) as Void {
-        dc.setColor(mix(accent, Graphics.COLOR_BLACK, HALO_OPACITY), Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(x, y, HALO_RADIUS);
-    }
-
-    private function drawSun(dc as Dc, x as Numeric, y as Numeric, accent as ColorType) as Void {
-        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x, y, SUN_RADIUS);
-    }
-
-    private function drawNightSun(dc as Dc, x as Numeric, y as Numeric, accent as ColorType) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x, y, NIGHT_SUN_RADIUS);
-        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(x, y, NIGHT_SUN_RADIUS);
-    }
-
-    private function mix(color as ColorType, background as ColorType, amount as Float) as Number {
-        var front = color as Number;
-        var back = background as Number;
-        var mixed = 0;
-        for (var shift = 0; shift <= 16; shift += 8) {
-            var frontChannel = (front >> shift) & 0xFF;
-            var backChannel = (back >> shift) & 0xFF;
-            mixed |= Math.round(backChannel + (frontChannel - backChannel) * amount).toNumber() << shift;
+    private function drawHalo(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
+        if (isNight(minuteOfDay)) {
+            return;
         }
-        return mixed;
+        var sun = pointAt(angleAt(minuteOfDay), RING_RADIUS);
+        dc.setColor(Colors.mix(accent, Graphics.COLOR_BLACK, HALO_OPACITY), Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(sun[0], sun[1], HALO_RADIUS);
+    }
+
+    private function drawRing(dc as Dc) as Void {
+        dc.setColor(RING_COLOR, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(_centerX, _centerY, RING_RADIUS);
+    }
+
+    private function drawDayArc(dc as Dc) as Void {
+        var sunrise = minuteOf(Complications.COMPLICATION_TYPE_SUNRISE);
+        var sunset = minuteOf(Complications.COMPLICATION_TYPE_SUNSET);
+        if (sunrise == null || sunset == null) {
+            return;
+        }
+        var start = arcAngleAt(sunrise);
+        var end = arcAngleAt(sunset);
+        drawArc(dc, start, end);
+        drawTick(dc, start);
+        drawTick(dc, end);
+    }
+
+    private function drawArc(dc as Dc, start as Number, end as Number) as Void {
+        dc.setColor(DAY_ARC_COLOR, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(_centerX, _centerY, RING_RADIUS, Graphics.ARC_CLOCKWISE, start, end);
+    }
+
+    private function drawTick(dc as Dc, angle as Number) as Void {
+        dc.setColor(TICK_COLOR, Graphics.COLOR_TRANSPARENT);
+        var inner = pointAt(angle, RING_RADIUS - TICK_HALF_LENGTH);
+        var outer = pointAt(angle, RING_RADIUS + TICK_HALF_LENGTH);
+        dc.drawLine(inner[0], inner[1], outer[0], outer[1]);
+    }
+
+    private function drawSun(dc as Dc, minuteOfDay as Number, accent as ColorType) as Void {
+        var sun = pointAt(angleAt(minuteOfDay), RING_RADIUS);
+        if (isNight(minuteOfDay)) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(sun[0], sun[1], NIGHT_SUN_RADIUS);
+            dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+            dc.drawCircle(sun[0], sun[1], NIGHT_SUN_RADIUS);
+        } else {
+            dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(sun[0], sun[1], SUN_RADIUS);
+        }
+    }
+
+    private function isNight(minuteOfDay as Number) as Boolean {
+        var sunrise = minuteOf(Complications.COMPLICATION_TYPE_SUNRISE);
+        var sunset = minuteOf(Complications.COMPLICATION_TYPE_SUNSET);
+        if (sunrise == null || sunset == null) {
+            return false;
+        }
+        return minuteOfDay < sunrise || minuteOfDay > sunset;
     }
 
     private function minuteOf(type as Complications.Type) as Float? {
@@ -121,8 +113,17 @@ class SunArcStyle extends FaceStyle {
         return seconds.toFloat() / 60;
     }
 
-    private function degreesAt(minute as Float) as Number {
-        var degrees = Math.round(270 - minute / 4).toNumber();
-        return degrees < 0 ? degrees + 360 : degrees;
+    private function angleAt(minute as Numeric) as Float {
+        return 270 - minute.toFloat() / 4;
+    }
+
+    private function arcAngleAt(minute as Float) as Number {
+        var angle = Math.round(angleAt(minute)).toNumber();
+        return angle < 0 ? angle + 360 : angle;
+    }
+
+    private function pointAt(angle as Numeric, radius as Number) as [Numeric, Numeric] {
+        var radians = Math.toRadians(angle);
+        return [_centerX + radius * Math.cos(radians), _centerY - radius * Math.sin(radians)];
     }
 }
