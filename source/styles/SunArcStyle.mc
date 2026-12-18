@@ -11,6 +11,9 @@ class SunArcStyle extends FaceStyle {
     private const DAY_ARC_COLOR as ColorType = 0x4A4A4A;
     private const TICK_COLOR as ColorType = 0x666666;
     private const TICK_HALF_LENGTH = 9;
+    private const SUN_RADIUS = 7;
+    private const HALO_RADIUS = 14;
+    private const HALO_OPACITY = 0.35;
 
     private var _store as ComplicationStore;
 
@@ -26,6 +29,11 @@ class SunArcStyle extends FaceStyle {
         var cy = dc.getHeight() / 2;
         dc.setAntiAlias(true);
         dc.setPenWidth(LINE_WIDTH);
+
+        var sunRadians = Math.toRadians(270 - minuteOfDay / 4.0);
+        var sunX = cx + RING_RADIUS * Math.cos(sunRadians);
+        var sunY = cy - RING_RADIUS * Math.sin(sunRadians);
+        drawHalo(dc, sunX, sunY, accent);
         drawRing(dc, cx, cy);
 
         var sunrise = minuteOf(Complications.COMPLICATION_TYPE_SUNRISE);
@@ -35,11 +43,7 @@ class SunArcStyle extends FaceStyle {
             drawTicks(dc, cx, cy, sunrise, sunset);
         }
 
-        // Placeholder: a dot that goes round once a day, midnight at the bottom.
-        var angle = minuteOfDay / 1440.0 * 2 * Math.PI + Math.PI;
-        var r = cx * 0.85;
-        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx + r * Math.sin(angle), cy - r * Math.cos(angle), 7);
+        drawSun(dc, sunX, sunY, accent);
     }
 
     function complicationsTop() as Number {
@@ -69,6 +73,28 @@ class SunArcStyle extends FaceStyle {
         var inner = RING_RADIUS - TICK_HALF_LENGTH;
         var outer = RING_RADIUS + TICK_HALF_LENGTH;
         dc.drawLine(cx + inner * cos, cy - inner * sin, cx + outer * cos, cy - outer * sin);
+    }
+
+    private function drawHalo(dc as Dc, x as Numeric, y as Numeric, accent as ColorType) as Void {
+        dc.setColor(mix(accent, Graphics.COLOR_BLACK, HALO_OPACITY), Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, HALO_RADIUS);
+    }
+
+    private function drawSun(dc as Dc, x as Numeric, y as Numeric, accent as ColorType) as Void {
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, SUN_RADIUS);
+    }
+
+    private function mix(color as ColorType, background as ColorType, amount as Float) as Number {
+        var front = color as Number;
+        var back = background as Number;
+        var mixed = 0;
+        for (var shift = 0; shift <= 16; shift += 8) {
+            var frontChannel = (front >> shift) & 0xFF;
+            var backChannel = (back >> shift) & 0xFF;
+            mixed |= Math.round(backChannel + (frontChannel - backChannel) * amount).toNumber() << shift;
+        }
+        return mixed;
     }
 
     private function minuteOf(type as Complications.Type) as Float? {
