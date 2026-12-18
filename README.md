@@ -1,14 +1,25 @@
+<img src="resources/drawables/launcher_icon.svg" width="96" alt="Jais logo: a grey ring with an accent dot on black">
+
 # Jais
 
 A minimalist Garmin watch face where the time is only decoration.
 
-The time moves something on the screen (a dot along an arc, a few lit bits, a highlighted cell), but it isn't meant to be read. What you read are your stats: battery, Body Battery, steps. A black background, greys, and one accent colour you pick. The name comes from "noir de jais", jet black.
+The time moves a sun round a ring, but it isn't meant to be read. What you read are your stats: Body Battery, battery, steps. A black background, greys, and one accent colour you pick. The name comes from "noir de jais", jet black.
 
 The full concept is in [docs/design.md](docs/design.md).
 
 ## Status
 
-Early work in progress. It only targets the Forerunner 265 for now, and the face is a placeholder dot that goes round once a day. The plan is three styles (a sun arc, a binary clock and a hex grid), with configurable complications.
+Work in progress, not on the Connect IQ Store yet. It only targets the Forerunner 265 for now.
+
+What the face shows:
+
+- A ring for the 24 hours, midnight at the bottom and noon at the top. The lighter part is daylight, from sunrise to sunset, with a tick at each end.
+- The sun moves along the ring with the time, leaving an accent trail since sunrise. At night it becomes a hollow ring.
+- Three stats in the middle: Body Battery, battery (with a bolt while charging) and steps. A missing value shows "--".
+- An Accent setting with 9 colours, in the watch face's settings on your phone.
+
+The first release has the sun arc only. A binary clock and a hex grid style, and configurable stats, may come later.
 
 ## Build
 
