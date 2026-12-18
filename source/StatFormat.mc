@@ -10,7 +10,7 @@ module StatFormat {
             return MISSING_VALUE;
         }
         if (value instanceof Float || value instanceof Double) {
-            return value.toNumber().toString();
+            return ((value * 10).toNumber() / 10.0).format("%.1f");
         }
         return value.toString();
     }
