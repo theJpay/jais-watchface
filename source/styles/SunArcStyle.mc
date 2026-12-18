@@ -6,15 +6,15 @@ import Toybox.System;
 
 class SunArcStyle extends FaceStyle {
 
-    private const RING_RADIUS = 192;
-    private const LINE_WIDTH = 2;
+    private const RING_RADIUS = 182;
+    private const LINE_WIDTH = 3;
     private const RING_COLOR as ColorType = 0x1F1F1F;
     private const DAY_ARC_COLOR as ColorType = 0x4A4A4A;
     private const TICK_COLOR as ColorType = 0x666666;
     private const TICK_HALF_LENGTH = 9;
-    private const SUN_RADIUS = 7;
-    private const NIGHT_SUN_RADIUS = 6;
-    private const HALO_RADIUS = 14;
+    private const SUN_RADIUS = 10;
+    private const NIGHT_SUN_RADIUS = 9;
+    private const HALO_RADIUS = 20;
     private const HALO_OPACITY = 0.35;
     private const TRAIL_OPACITY = 0.5;
 
