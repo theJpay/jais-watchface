@@ -12,6 +12,7 @@ class SunArcStyle extends FaceStyle {
     private const TICK_COLOR as ColorType = 0x666666;
     private const TICK_HALF_LENGTH = 9;
     private const SUN_RADIUS = 7;
+    private const NIGHT_SUN_RADIUS = 6;
     private const HALO_RADIUS = 14;
     private const HALO_OPACITY = 0.35;
 
@@ -30,20 +31,28 @@ class SunArcStyle extends FaceStyle {
         dc.setAntiAlias(true);
         dc.setPenWidth(LINE_WIDTH);
 
+        var sunrise = minuteOf(Complications.COMPLICATION_TYPE_SUNRISE);
+        var sunset = minuteOf(Complications.COMPLICATION_TYPE_SUNSET);
+        var isNight = sunrise != null && sunset != null && (minuteOfDay < sunrise || minuteOfDay > sunset);
+
         var sunRadians = Math.toRadians(270 - minuteOfDay / 4.0);
         var sunX = cx + RING_RADIUS * Math.cos(sunRadians);
         var sunY = cy - RING_RADIUS * Math.sin(sunRadians);
-        drawHalo(dc, sunX, sunY, accent);
+        if (!isNight) {
+            drawHalo(dc, sunX, sunY, accent);
+        }
         drawRing(dc, cx, cy);
 
-        var sunrise = minuteOf(Complications.COMPLICATION_TYPE_SUNRISE);
-        var sunset = minuteOf(Complications.COMPLICATION_TYPE_SUNSET);
         if (sunrise != null && sunset != null) {
             drawDayArc(dc, cx, cy, sunrise, sunset);
             drawTicks(dc, cx, cy, sunrise, sunset);
         }
 
-        drawSun(dc, sunX, sunY, accent);
+        if (isNight) {
+            drawNightSun(dc, sunX, sunY, accent);
+        } else {
+            drawSun(dc, sunX, sunY, accent);
+        }
     }
 
     function complicationsTop() as Number {
@@ -83,6 +92,13 @@ class SunArcStyle extends FaceStyle {
     private function drawSun(dc as Dc, x as Numeric, y as Numeric, accent as ColorType) as Void {
         dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x, y, SUN_RADIUS);
+    }
+
+    private function drawNightSun(dc as Dc, x as Numeric, y as Numeric, accent as ColorType) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, NIGHT_SUN_RADIUS);
+        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, NIGHT_SUN_RADIUS);
     }
 
     private function mix(color as ColorType, background as ColorType, amount as Float) as Number {
